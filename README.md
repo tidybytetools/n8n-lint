@@ -1,0 +1,51 @@
+# n8n Lint (free)
+
+A linter and a node lookup for n8n workflow JSON. Catch the mistakes AI agents make before you import the file: invented node names, wrong `typeVersion`, broken connections, a missing `=` in an expression, real keys left in the file.
+
+- `n8n_lint.py`: 27 rules (13 errors, 14 warnings). `--json`, `--strict`, `--list-rules`.
+- `n8n_nodes.py`: `search`, `show` and `triggers` over all 572 built-in nodes of n8n 2.49.6, with exact type strings, versions, credentials and parameter names.
+- `skills/n8n-lint/SKILL.md`: a skill so Claude Code, Cursor or Codex runs both for you.
+- `examples/`: one working workflow.
+- `tests/test_lint.py`: checks every rule on a failing file.
+
+Standard library Python 3.9 or newer. No installs, no keys, nothing leaves your computer.
+
+Last tested: Nov 25, 2026 (America/Chicago) with n8n 2.49.6. All tests passed.
+
+## Use
+
+```bash
+cd skills/n8n-lint/scripts
+python3 n8n_lint.py ../../../examples/
+python3 n8n_nodes.py search "google sheets"
+python3 n8n_nodes.py show httpRequest
+```
+
+Example output:
+
+```
+examples/error-alert-repeat-blocker.json: 0 error(s), 0 warning(s)
+```
+
+## Install as a Claude Code plugin
+
+```
+/plugin marketplace add tidybytetools/claude-plugins
+/plugin install n8n-lint@tidybytetools
+```
+
+## Install (other ways) the skill
+
+Copy `skills/n8n-lint` into `~/.claude/skills/` (Claude Code) or `~/.cursor/skills/` (Cursor), then start a new session and say: "Lint my n8n workflow".
+
+## Limits
+
+It checks structure, names, versions, connections, expressions and secrets. It does not run the workflow, and it cannot know if your API key is right. Community nodes and nodes newer than 2.49.6 show as unknown (E006).
+
+## Want the rest?
+
+The paid **n8n Builder Kit for Claude Code** adds a builder skill with a Python workflow builder, a review skill, a debug skill that reads failed runs, 7 reference pages, 3 slash commands and 12 prompts: https://tidybyte.gumroad.com/l/n8n-builder-kit-claude-code
+
+## License
+
+MIT. Made by Tidy Byte Tools: https://tidybytetools.github.io

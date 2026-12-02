@@ -1,0 +1,360 @@
+{
+  "name": "08 Error alert with repeat blocker",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7af98253-1b3e-4f06-a659-96ed4fff0648",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b2e6e408-9033-4c16-86ef-b5beb63358ce",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bcb31888-985e-411a-b2d3-a8ffabab134d",
+              "name": "demo_mode",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "b28b5066-e0e8-494f-afa8-e6e0cbe71257",
+              "name": "llm_base_url",
+              "value": "https://api.openai.com/v1",
+              "type": "string"
+            },
+            {
+              "id": "1695e04d-773f-427e-bfed-f239722edd04",
+              "name": "model",
+              "value": "gpt-4o-mini",
+              "type": "string"
+            },
+            {
+              "id": "c17a2cf7-27bc-47a4-b0da-6cb562186839",
+              "name": "deliver_url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "21c3bb25-be9f-4ef0-a9f3-e961dab009b0",
+              "name": "quiet_minutes",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b33a1aaf-50c0-4df8-b72b-2765e22a76f4",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "var j = $input.first().json;\nvar hasReal = j.execution && j.workflow;\nvar d = hasReal ? j : {\n  workflow: { id: 'wf-demo', name: 'Nightly CRM sync' },\n  execution: { id: '4812', url: 'https://your-n8n.example.com/workflow/wf-demo/executions/4812', lastNodeExecuted: 'Update contact', mode: 'trigger',\n    error: { message: 'Request failed with status code 429', node: { name: 'Update contact' } } }\n};\nvar ex = d.execution || {};\nvar node = (ex.error && ex.error.node && ex.error.node.name) || ex.lastNodeExecuted || 'unknown';\nreturn [{ json: { workflow: d.workflow.name, workflow_id: d.workflow.id, node: node, message: String((ex.error && ex.error.message) || 'No message'), url: ex.url || '', execution_id: ex.id || '', mode: ex.mode || '' } }];\n"
+      },
+      "id": "d4b9c32c-fabe-48dd-8b29-c6cb46b79e72",
+      "name": "Normalise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "var data = $getWorkflowStaticData('global');\nvar cfg = $('Config').first().json;\nvar j = $input.first().json;\nvar key = j.workflow_id + '|' + j.node + '|' + j.message.slice(0, 80);\nvar now = Date.now();\ndata.seen = data.seen || {};\nvar last = data.seen[key];\nvar quiet = Number(cfg.quiet_minutes) * 60000;\nvar repeat = !!last && now - last < quiet;\nif (!repeat) data.seen[key] = now;\nObject.keys(data.seen).forEach(function (k) { if (now - data.seen[k] > 24 * 3600000) delete data.seen[k]; });\nreturn [{ json: Object.assign({}, j, { repeat: repeat }) }];\n"
+      },
+      "id": "62b8c525-5e74-4995-93f6-8b15ac5667c3",
+      "name": "Skip repeats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "16707df4-ff1c-4527-92f4-aa15df5049b9",
+              "leftValue": "={{ !$json.repeat }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8045b2d3-1409-412e-8e76-c926b5171bac",
+      "name": "New error?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "ff253b31-4e1c-4f93-89ee-d00bfaf6fefb",
+      "name": "Skipped (same error seen recently)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(function (it) {\n  var j = it.json;\n  var text = 'n8n error in \"' + j.workflow + '\" at node \"' + j.node + '\"\\n' + j.message + (j.url ? '\\nOpen it: ' + j.url : '');\n  return { json: { workflow: j.workflow, node: j.node, message: j.message, url: j.url, text: text } };\n});\n"
+      },
+      "id": "cf750748-160c-4764-86de-9dc02f0e4875",
+      "name": "Build alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8a7a85a0-13a5-4414-815f-ae658630ad53",
+              "leftValue": "={{ !$('Config').first().json.demo_mode && !!$('Config').first().json.deliver_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d17ac40f-85e2-4bd0-a468-55a376585391",
+      "name": "Send it?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.deliver_url }}",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "daa77ba1-c99b-4ecf-a146-224b5e668e79",
+      "name": "Send to webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1520,
+        -180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5f74344c-51cf-4113-80f3-f390138d8497",
+      "name": "Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Error alert with repeat blocker\nSends one clear message when any workflow fails, with the workflow name, the node, the error and a link. The same error from the same node is sent only once per quiet period, so a failing loop does not flood your chat.\n\n### Setup\nClick Test workflow to see a sample alert. To use it: save this workflow, then open each workflow you want watched, go to Settings, and choose this one as the Error workflow. Paste a Slack or Discord incoming webhook URL into deliver_url and set demo_mode to false.\n\nDemo mode is ON by default: the model step returns a built-in sample reply, so you can click Test workflow with no accounts. To use a real model, open the Config node, set demo_mode to false, set llm_base_url (any OpenAI compatible chat endpoint) and model, then open the Call LLM node and pick a Header Auth credential with Name: Authorization, Value: Bearer <your key>.\n\n### Customize\nChange quiet_minutes in Config. This one needs no AI model, so there is nothing else to set up. The repeat memory is stored in static data, which n8n keeps for activated workflows.\n\nBy Tidy Byte Tools. MIT license.",
+        "height": 420,
+        "width": 460,
+        "color": 7
+      },
+      "id": "d67cb842-965e-4ec7-b8fa-60efc03fe45c",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Normalise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise error": {
+      "main": [
+        [
+          {
+            "node": "Skip repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip repeats": {
+      "main": [
+        [
+          {
+            "node": "New error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New error?": {
+      "main": [
+        [
+          {
+            "node": "Build alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skipped (same error seen recently)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build alert": {
+      "main": [
+        [
+          {
+            "node": "Send it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send it?": {
+      "main": [
+        [
+          {
+            "node": "Send to webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to webhook": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
