@@ -27,6 +27,14 @@ Example output:
 examples/error-alert-repeat-blocker.json: 0 error(s), 0 warning(s)
 ```
 
+## Install as an agent skill
+
+```bash
+npx skills add tidybytetools/n8n-lint
+```
+
+Then ask your agent to lint an n8n workflow file.
+
 ## Install as a Claude Code plugin
 
 ```
