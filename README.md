@@ -1,5 +1,8 @@
 # n8n Lint (free)
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/tidybytetools/n8n-lint/blob/main/LICENSE)
+[![Tests](https://github.com/tidybytetools/n8n-lint/actions/workflows/test.yml/badge.svg)](https://github.com/tidybytetools/n8n-lint/actions/workflows/test.yml)
+
 A linter and a node lookup for n8n workflow JSON. Catch the mistakes AI agents make before you import the file: invented node names, wrong `typeVersion`, broken connections, a missing `=` in an expression, real keys left in the file.
 
 - `n8n_lint.py`: 27 rules (13 errors, 14 warnings). `--json`, `--strict`, `--list-rules`.
