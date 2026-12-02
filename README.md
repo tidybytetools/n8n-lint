@@ -56,4 +56,4 @@ The paid **n8n Builder Kit for Claude Code** adds a builder skill with a Python 
 
 ## License
 
-MIT. Made by Tidy Byte Tools: https://tidybytetools.github.io
+MIT. Made by Tidy Byte Tools: https://tidybytetools.com
