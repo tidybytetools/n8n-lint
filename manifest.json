@@ -1,0 +1,71 @@
+{
+  "manifest_version": "0.3",
+  "name": "n8n-lint",
+  "display_name": "n8n Lint",
+  "version": "1.1.0",
+  "description": "Free n8n workflow linter and node lookup, so AI agents stop inventing node types",
+  "long_description": "Checks n8n workflow JSON before you import it: invented node names, wrong typeVersion, broken connections, a missing = in an expression, and keys left in the file. Also looks up real n8n nodes (572 built-in nodes from n8n 2.49.6). Runs on your computer. Nothing is uploaded.\n\nWant the rest? n8n Builder Kit for Claude Code: https://tidybyte.gumroad.com/l/n8n-builder-kit-claude-code",
+  "author": {
+    "name": "Tidy Byte Tools",
+    "url": "https://tidybytetools.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tidybytetools/n8n-lint"
+  },
+  "homepage": "https://tidybytetools.com/tools/n8n-lint-free/",
+  "documentation": "https://github.com/tidybytetools/n8n-lint#readme",
+  "support": "https://github.com/tidybytetools/n8n-lint/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "python",
+    "entry_point": "mcp/server.py",
+    "mcp_config": {
+      "command": "python",
+      "args": [
+        "${__dirname}/mcp/server.py"
+      ],
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "lint_n8n_workflow",
+      "description": "Check an n8n workflow for problems before import (27 rules)."
+    },
+    {
+      "name": "list_n8n_lint_rules",
+      "description": "List every lint rule with its code."
+    },
+    {
+      "name": "search_n8n_nodes",
+      "description": "Find real n8n node types by word."
+    },
+    {
+      "name": "show_n8n_node",
+      "description": "Show one node: type string, versions, credentials, parameters."
+    },
+    {
+      "name": "list_n8n_triggers",
+      "description": "List every trigger node."
+    }
+  ],
+  "keywords": [
+    "n8n",
+    "lint",
+    "workflow",
+    "automation",
+    "ai-agents"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.8"
+    }
+  }
+}

@@ -30,6 +30,31 @@ Example output:
 examples/error-alert-repeat-blocker.json: 0 error(s), 0 warning(s)
 ```
 
+
+## Use it as an MCP server
+
+Your AI app can call this tool for you. It runs on your computer, reads files only, and sends nothing anywhere.
+
+**One-click (Claude Desktop and other apps that open .mcpb files):** download `n8n-lint-1.1.0.mcpb` from the [latest release](https://github.com/tidybytetools/n8n-lint/releases/latest) and open it. You need Python 3.8 or newer.
+
+**By hand:** clone this repo and add this to your MCP settings (change the path):
+
+```json
+{"mcpServers": {"n8n-lint": {"command": "python3", "args": ["/path/to/n8n-lint/mcp/server.py"]}}}
+```
+
+Tools it gives your AI app:
+
+- `lint_n8n_workflow`: Check an n8n workflow for problems before import (27 rules).
+- `list_n8n_lint_rules`: List every lint rule with its code.
+- `search_n8n_nodes`: Find real n8n node types by word.
+- `show_n8n_node`: Show one node: type string, versions, credentials, parameters.
+- `list_n8n_triggers`: List every trigger node.
+
+It is also listed in the official MCP Registry as `com.tidybytetools/n8n-lint`.
+
+<!-- mcp-name: com.tidybytetools/n8n-lint -->
+
 ## Install as an agent skill
 
 ```bash
