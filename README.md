@@ -1,5 +1,8 @@
 # n8n Lint (free)
 
+**Install in Claude Code:** `git clone https://github.com/tidybytetools/n8n-lint && claude mcp add n8n-lint -- python3 "$PWD/n8n-lint/mcp/server.py"`  
+**Use it when you ask:** "Check this n8n workflow for wrong node types."
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/tidybytetools/n8n-lint/blob/main/LICENSE)
 [![Tests](https://github.com/tidybytetools/n8n-lint/actions/workflows/test.yml/badge.svg)](https://github.com/tidybytetools/n8n-lint/actions/workflows/test.yml)
 
